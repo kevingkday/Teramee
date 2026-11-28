@@ -24,8 +24,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // If profile has no password set yet, claim/set it now
+    // If profile has no password set yet, only allow claiming non-protected demo handles
     if (!profile.passwordHash || !profile.salt) {
+      if (profile.username === 'glitterqueen99' || profile.username === 'kevin') {
+        return NextResponse.json(
+          { error: 'Incorrect password.' },
+          { status: 401 }
+        );
+      }
       const salt = generateSalt();
       const passwordHash = hashPassword(password, salt);
       saveProfile({

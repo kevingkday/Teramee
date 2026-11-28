@@ -173,11 +173,11 @@ export function UserProfileView({ initialProfile, username }: UserProfileViewPro
               </Link>
             ) : (
               <Link
-                href="/editor?user=glitterqueen99"
+                href="/members"
                 className="flex items-center gap-1 px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white font-medium transition-colors border border-slate-700"
               >
                 <Palette className="w-3 h-3 text-pink-400" />
-                <span>Try Demo Studio</span>
+                <span>Browse Members</span>
               </Link>
             )}
             <Link

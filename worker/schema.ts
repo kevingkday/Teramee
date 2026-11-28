@@ -295,6 +295,23 @@ export async function ensureSchema(db: D1Database): Promise<void> {
           .run();
       }
     }
+
+    // Rotate glitterqueen99 demo password if unset or still using legacy default
+    const hashDemoPassword = async (pwd: string) => {
+      const data = new TextEncoder().encode(`spacemy_salt_${pwd}`);
+      const buf = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(buf))
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('');
+    };
+    const rotatedGlitterHash = await hashDemoPassword('T3r@mee!Gl1tter#99_Rot2026');
+    const legacyDefaultHash = await hashDemoPassword('teramee2026');
+    await db
+      .prepare(
+        `UPDATE profiles SET password_hash = ? WHERE username = 'glitterqueen99' AND (password_hash = '' OR password_hash IS NULL OR password_hash = ?)`
+      )
+      .bind(rotatedGlitterHash, legacyDefaultHash)
+      .run();
   } catch (err) {
     console.error('Error during D1 seeding:', err);
   }

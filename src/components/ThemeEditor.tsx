@@ -169,7 +169,7 @@ export function ThemeEditor({ initialProfile, isClaimingNew }: ThemeEditorProps)
   // Determine if the current authenticated user owns this profile (or is a platform admin)
   const isOwner =
     !!currentUser &&
-    (currentUser.toLowerCase() === profile.username.toLowerCase() || isCurrentUserAdmin);
+    currentUser.toLowerCase() === profile.username.toLowerCase();
 
   // Check auth session
   useEffect(() => {
@@ -929,13 +929,6 @@ export function ThemeEditor({ initialProfile, isClaimingNew }: ThemeEditorProps)
                       required
                       className="w-full px-3.5 py-2.5 text-sm bg-slate-950 border border-slate-700 rounded-xl text-white font-mono focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all"
                     />
-                    {profile.username.toLowerCase() !== 'kevin' && (
-                      <div className="flex items-center justify-between pt-1">
-                        <p className="text-[11px] text-slate-400">
-                          Default demo password: <span className="font-mono text-indigo-300 font-bold">teramee2026</span>
-                        </p>
-                      </div>
-                    )}
                   </div>
 
                   {loginError && (
@@ -1385,11 +1378,9 @@ export function ThemeEditor({ initialProfile, isClaimingNew }: ThemeEditorProps)
                       placeholder="Leave blank to keep current password"
                       className="w-full px-3 py-2 text-xs bg-slate-900 border border-slate-700 rounded-lg text-white font-mono focus:outline-none focus:border-blue-500"
                     />
-                    {profile.username.toLowerCase() !== 'kevin' && (
-                      <p className="text-[10px] text-slate-400">
-                        Default demo password is <code className="text-amber-300 font-bold">teramee2026</code>. Enter a new password here and click Save Profile to update it.
-                      </p>
-                    )}
+                    <p className="text-[10px] text-slate-400">
+                      Enter a new password here and click Save Profile to update it.
+                    </p>
                     {passwordChangeSuccess && (
                       <p className="text-xs text-emerald-400 font-semibold flex items-center gap-1">
                         <Check className="w-3.5 h-3.5" />
@@ -2389,11 +2380,6 @@ export function ThemeEditor({ initialProfile, isClaimingNew }: ThemeEditorProps)
                   required
                   className="w-full px-3.5 py-2.5 text-sm bg-slate-950 border border-slate-700 rounded-xl text-white font-mono focus:outline-none focus:border-indigo-500"
                 />
-                {profile.username.toLowerCase() !== 'kevin' && (
-                  <p className="text-[11px] text-slate-400">
-                    Default demo password: <span className="font-mono text-indigo-300 font-bold">teramee2026</span>
-                  </p>
-                )}
               </div>
 
               {loginError && (

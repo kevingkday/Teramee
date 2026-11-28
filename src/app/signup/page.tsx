@@ -574,10 +574,10 @@ function SignupContent() {
               <div>
                 Just exploring?{' '}
                 <Link
-                  href="/editor?user=glitterqueen99"
+                  href="/user/glitterqueen99"
                   className="text-cyan-400 hover:text-cyan-300 font-semibold underline"
                 >
-                  Preview Demo Studio (@glitterqueen99) &rarr;
+                  Preview Demo Profile (@glitterqueen99) &rarr;
                 </Link>
               </div>
             </div>

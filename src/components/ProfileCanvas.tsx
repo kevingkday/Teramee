@@ -129,15 +129,28 @@ export function ProfileCanvas({
   const profilePhotos =
     profile.photos && profile.photos.length > 0
       ? profile.photos
-      : [
-          {
-            id: 'default_avatar_pic',
-            url: profile.avatarUrl,
-            caption: `${profile.displayName}'s profile picture`,
-            album: 'Profile Pics',
-            timestamp: '2006'
-          }
-        ];
+      : profile.avatarUrl
+        ? [
+            {
+              id: 'default_avatar_pic',
+              url: profile.avatarUrl,
+              caption: `${profile.displayName}'s profile picture`,
+              album: 'Profile Pics',
+              timestamp: '2006'
+            }
+          ]
+        : [];
+
+  const displayedTopFriends = (profile.topFriends || []).slice(0, 8);
+  const friendHandles = new Set<string>();
+  for (const f of profile.friends || []) {
+    if (f) friendHandles.add(f.toLowerCase());
+  }
+  for (const tf of profile.topFriends || []) {
+    const handle = (tf.username || tf.name || '').toLowerCase().replace(/[^a-z0-9_]/g, '');
+    if (handle) friendHandles.add(handle);
+  }
+  const totalFriendsCount = Math.max(friendHandles.size, displayedTopFriends.length);
 
   useEffect(() => {
     if (lightboxIndex === null) return;
@@ -554,20 +567,34 @@ export function ProfileCanvas({
             <div className="flex gap-4 items-center">
               <div className="flex flex-col items-center gap-2">
                 <div
-                  onClick={() => setLightboxIndex(0)}
-                  className="relative group cursor-pointer"
-                  title="Click to view profile photos"
+                  onClick={() => {
+                    if (profilePhotos.length > 0) setLightboxIndex(0);
+                  }}
+                  className={`relative group ${profilePhotos.length > 0 ? 'cursor-pointer' : ''}`}
+                  title={profilePhotos.length > 0 ? 'Click to view profile photos' : 'No profile picture yet'}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={profile.avatarUrl}
-                    alt={profile.displayName}
-                    className="w-24 h-24 sm:w-28 sm:h-28 rounded-lg object-cover border-2 shadow-md group-hover:opacity-95 transition-opacity"
-                    style={{
-                      borderColor: 'var(--border-color)',
-                      borderRadius: 'var(--border-radius)'
-                    }}
-                  />
+                  {profile.avatarUrl ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={profile.avatarUrl}
+                      alt={profile.displayName}
+                      className="w-24 h-24 sm:w-28 sm:h-28 rounded-lg object-cover border-2 shadow-md group-hover:opacity-95 transition-opacity"
+                      style={{
+                        borderColor: 'var(--border-color)',
+                        borderRadius: 'var(--border-radius)'
+                      }}
+                    />
+                  ) : (
+                    <div
+                      className="w-24 h-24 sm:w-28 sm:h-28 rounded-lg border-2 shadow-md flex items-center justify-center bg-slate-800/40 text-slate-400 font-bold text-2xl select-none"
+                      style={{
+                        borderColor: 'var(--border-color)',
+                        borderRadius: 'var(--border-radius)'
+                      }}
+                    >
+                      {(profile.displayName || profile.username || '?').charAt(0).toUpperCase()}
+                    </div>
+                  )}
                   <span className="profile-badge absolute -bottom-2 -right-2 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-emerald-500 text-white shadow-sm flex items-center gap-1">
                     <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>
                     Online
@@ -579,8 +606,13 @@ export function ProfileCanvas({
                   <span className="opacity-75">View My:</span>
                   <button
                     type="button"
-                    onClick={() => setLightboxIndex(0)}
-                    className="font-bold underline hover:opacity-80 flex items-center gap-1 cursor-pointer"
+                    disabled={profilePhotos.length === 0}
+                    onClick={() => {
+                      if (profilePhotos.length > 0) setLightboxIndex(0);
+                    }}
+                    className={`font-bold flex items-center gap-1 ${
+                      profilePhotos.length > 0 ? 'underline hover:opacity-80 cursor-pointer' : 'opacity-60 cursor-default'
+                    }`}
                     style={{ color: 'var(--accent-color)' }}
                   >
                     <Camera className="w-3 h-3" />
@@ -596,14 +628,20 @@ export function ProfileCanvas({
                 >
                   {profile.displayName}
                 </h1>
-                <p className="text-sm font-semibold italic opacity-90 mt-0.5">
-                  &ldquo;{profile.headline}&rdquo;
-                </p>
+                {profile.headline && (
+                  <p className="text-sm font-semibold italic opacity-90 mt-0.5">
+                    &ldquo;{profile.headline}&rdquo;
+                  </p>
+                )}
                 <div className="flex flex-wrap items-center gap-2 mt-2 text-xs opacity-75">
-                  <span className="px-2 py-0.5 rounded bg-black/10 font-mono">
-                    Mood: {profile.mood || 'nostalgic'}
-                  </span>
-                  <span>|</span>
+                  {profile.mood && (
+                    <>
+                      <span className="px-2 py-0.5 rounded bg-black/10 font-mono">
+                        Mood: {profile.mood}
+                      </span>
+                      <span>|</span>
+                    </>
+                  )}
                   <span>Last Active: Today</span>
                   <span>|</span>
                   <span className="font-mono">Extended Network (Level 2)</span>
@@ -924,7 +962,7 @@ export function ProfileCanvas({
                         {profile.displayName}&apos;s Top 8 Connections
                       </h2>
                       <span className="text-xs font-mono opacity-75">
-                        [8 of 422 friends]
+                        [{displayedTopFriends.length} of {totalFriendsCount} {totalFriendsCount === 1 ? 'friend' : 'friends'}]
                       </span>
                     </div>
 
@@ -1130,12 +1168,18 @@ export function ProfileCanvas({
             <form onSubmit={handleSendMessage} className="p-5 space-y-4">
               {/* Recipient summary */}
               <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-950 border border-slate-800">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={profile.avatarUrl}
-                  alt={profile.displayName}
-                  className="w-12 h-12 rounded-lg object-cover border border-slate-700"
-                />
+                {profile.avatarUrl ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={profile.avatarUrl}
+                    alt={profile.displayName}
+                    className="w-12 h-12 rounded-lg object-cover border border-slate-700"
+                  />
+                ) : (
+                  <div className="w-12 h-12 rounded-lg border border-slate-700 bg-slate-800 flex items-center justify-center text-slate-300 font-bold text-base">
+                    {(profile.displayName || profile.username || '?').charAt(0).toUpperCase()}
+                  </div>
+                )}
                 <div>
                   <div className="text-xs text-slate-400">Recipient</div>
                   <div className="text-sm font-bold text-white flex items-center gap-1.5">

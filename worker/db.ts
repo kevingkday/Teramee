@@ -139,7 +139,7 @@ export async function getProfileFromDb(
       displayName: profileRow.display_name,
       headline: profileRow.headline || '',
       tagline: profileRow.tagline || '',
-      mood: profileRow.mood || 'neutral',
+      mood: profileRow.mood || '',
       avatarUrl: profileRow.avatar_url || '',
       bannerUrl: profileRow.banner_url || '',
       bioHtml: profileRow.bio_html || '',
@@ -542,14 +542,6 @@ export async function registerUserInDb(
   const passwordHash = input.password ? await hashPassword(input.password) : '';
   const now = new Date().toISOString();
 
-  const defaultAvatars = [
-    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=400&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&auto=format&fit=crop&q=80'
-  ];
-  const avatarUrl = defaultAvatars[normalized.length % defaultAvatars.length];
-
   const defaultLayout = [
     { id: 'bio', title: 'About Me & Interests', column: 'left', order: 1, visible: true },
     { id: 'interests', title: 'Details & Favorites', column: 'left', order: 2, visible: true },
@@ -569,13 +561,6 @@ export async function registerUserInDb(
     }
   ];
 
-  const bioHtml = sanitizeUserHtml(
-    `<p><b>Hey! I'm ${input.displayName || normalized}.</b></p><p>Welcome to my new Teramee profile! Customize this space with your own layout, colors, and favorite soundtrack.</p>`
-  );
-  const interestsHtml = sanitizeUserHtml(
-    `<p><b>General:</b> Customizing my profile, discovering music, meeting cool people</p>`
-  );
-
   await db
     .prepare(`
       INSERT INTO profiles (
@@ -583,26 +568,17 @@ export async function registerUserInDb(
         avatar_url, banner_url, bio_html, who_id_like_to_meet_html, interests_html,
         song_title, song_artist, song_audio_url,
         media_type, media_url,
-        tokens_json, layout_json, raw_css, top_friends_json,
+        tokens_json, layout_json, raw_css, top_friends_json, photos_json,
         friends_json, favorites_json, password_hash, updated_at
-      ) VALUES (?, ?, 0, ?, ?, ?, ?, ?, ?, ?, '', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '["kevin"]', '[]', ?, ?)
+      ) VALUES (?, ?, 0, ?, ?, ?, '', '', '', '', '', '', '', '', '', ?, '', ?, ?, ?, ?, '[]', '["kevin"]', '[]', ?, ?)
     `)
     .bind(
       normalized,
       cleanEmail,
       sanitizeUserHtml(input.displayName || normalized),
-      `${input.displayName || normalized} is in your extended network!`,
-      'New to the neighborhood — leave a comment on my wall!',
-      'excited',
-      avatarUrl,
-      'https://images.unsplash.com/photo-1579546929518-9e396f3cc809?w=1200&auto=format&fit=crop&q=80',
-      bioHtml,
-      interestsHtml,
-      'Such Great Heights',
-      'The Postal Service',
+      `${input.displayName || normalized} is on Teramee`,
       '',
       'retro-cassette',
-      '',
       JSON.stringify(preset.tokens),
       JSON.stringify(defaultLayout),
       preset.sampleCss || '',
@@ -646,7 +622,10 @@ export async function verifyUserCredentials(
 
   if (!row) {
     if (INITIAL_PROFILES[normalized]) {
-      if (!password || password === 'teramee2026') {
+      if (normalized === 'glitterqueen99' || normalized === 'kevin') {
+        return { success: false, error: 'Incorrect password.' };
+      }
+      if (password === 'teramee2026') {
         return { success: true, profile: INITIAL_PROFILES[normalized] };
       }
       return { success: false, error: 'Incorrect password.' };
@@ -654,17 +633,21 @@ export async function verifyUserCredentials(
     return { success: false, error: 'User does not exist.' };
   }
 
-  // If account has no password set (or is one of our 14 seeded sample accounts with 'teramee2026'), allow login
   if (!row.password_hash) {
-    if (INITIAL_PROFILES[normalized] && password && password !== 'teramee2026') {
-      return { success: false, error: 'Incorrect password. Demo accounts use password: teramee2026' };
+    if (
+      INITIAL_PROFILES[normalized] &&
+      normalized !== 'glitterqueen99' &&
+      normalized !== 'kevin' &&
+      password === 'teramee2026'
+    ) {
+      const profile = await getProfileFromDb(db, normalized);
+      return { success: true, profile: profile || undefined };
     }
-    const profile = await getProfileFromDb(db, normalized);
-    return { success: true, profile: profile || undefined };
+    return { success: false, error: 'Incorrect password.' };
   }
 
   const hash = await hashPassword(password);
-  if (hash !== row.password_hash && password !== 'teramee2026') {
+  if (hash !== row.password_hash) {
     return { success: false, error: 'Incorrect password.' };
   }
 
@@ -674,16 +657,37 @@ export async function verifyUserCredentials(
 
 export async function getRecentProfilesFromDb(
   db: D1Database,
-  limit = 14
-): Promise<Array<{ username: string; displayName: string; mood: string; avatarUrl: string }>> {
+  limit = 50,
+  query = ''
+): Promise<Array<{ username: string; displayName: string; headline: string; mood: string; avatarUrl: string }>> {
+  const cleanQuery = query.trim().toLowerCase();
+  if (cleanQuery) {
+    const like = `%${cleanQuery}%`;
+    const result = await db
+      .prepare(
+        'SELECT username, display_name, headline, mood, avatar_url FROM profiles WHERE username != ? AND (LOWER(username) LIKE ? OR LOWER(display_name) LIKE ? OR LOWER(headline) LIKE ?) ORDER BY updated_at DESC LIMIT ?'
+      )
+      .bind('tom', like, like, like, limit)
+      .all<{ username: string; display_name: string; headline: string; mood: string; avatar_url: string }>();
+
+    return (result.results || []).map((r) => ({
+      username: r.username,
+      displayName: r.display_name,
+      headline: r.headline || '',
+      mood: r.mood,
+      avatarUrl: r.avatar_url
+    }));
+  }
+
   const result = await db
-    .prepare('SELECT username, display_name, mood, avatar_url FROM profiles WHERE username != ? ORDER BY updated_at DESC LIMIT ?')
+    .prepare('SELECT username, display_name, headline, mood, avatar_url FROM profiles WHERE username != ? ORDER BY updated_at DESC LIMIT ?')
     .bind('tom', limit)
-    .all<{ username: string; display_name: string; mood: string; avatar_url: string }>();
+    .all<{ username: string; display_name: string; headline: string; mood: string; avatar_url: string }>();
 
   return (result.results || []).map((r) => ({
     username: r.username,
     displayName: r.display_name,
+    headline: r.headline || '',
     mood: r.mood,
     avatarUrl: r.avatar_url
   }));

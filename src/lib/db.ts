@@ -90,16 +90,16 @@ export function getOrCreateProfile(username: string): UserProfile {
   const starterProfile: UserProfile = {
     username: normalized,
     displayName: normalized.charAt(0).toUpperCase() + normalized.slice(1),
-    headline: `${normalized} just joined Teramee!`,
-    tagline: 'Customizing my space... check back soon!',
-    mood: 'excited',
-    avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80',
-    bannerUrl: 'https://images.unsplash.com/photo-1579546929518-9e396f3cc809?w=1200&auto=format&fit=crop&q=80',
-    bioHtml: `<p>Welcome to my brand new Teramee profile!</p><p><i>"Work in progress — styling my layout!"</i></p>`,
-    whoIdLikeToMeetHtml: `<p>Everyone on Teramee! Send me a message or add me to your top 8!</p>`,
-    interestsHtml: `<p><b>Music:</b> Everything good</p><p><b>Interests:</b> Custom CSS, digital art, retro web</p>`,
-    songTitle: 'New Space Vibes',
-    songArtist: 'Teramee Sound',
+    headline: `${normalized} is on Teramee`,
+    tagline: '',
+    mood: '',
+    avatarUrl: '',
+    bannerUrl: '',
+    bioHtml: '',
+    whoIdLikeToMeetHtml: '',
+    interestsHtml: '',
+    songTitle: '',
+    songArtist: '',
     songAudioUrl: '',
     tokens: THEME_PRESETS[0].tokens,
     layout: [
@@ -112,17 +112,10 @@ export function getOrCreateProfile(username: string): UserProfile {
     ],
     rawCss: THEME_PRESETS[0].sampleCss,
     topFriends: [
-      { id: 'f1', name: 'Kevin', avatarUrl: 'https://github.com/kevingkday.png', role: 'First Friend', status: 'online' }
+      { id: 'f1', name: 'Kevin', username: 'kevin', avatarUrl: 'https://github.com/kevingkday.png', role: 'First Friend', status: 'online' }
     ],
-    photos: [
-      {
-        id: `p_${Date.now()}_1`,
-        url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80',
-        caption: 'First pic on Teramee! ★',
-        album: 'My Pics',
-        timestamp: 'Just now'
-      }
-    ],
+    friends: ['kevin'],
+    photos: [],
     guestbook: [
       {
         id: `g_${Date.now()}`,

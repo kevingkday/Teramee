@@ -1086,8 +1086,8 @@ export default function HomePage() {
 
           <div className="flex flex-wrap items-center gap-6 text-xs text-slate-400">
             <Link href="/" className="hover:text-white transition-colors">Home</Link>
-            <Link href={currentUser ? `/editor?user=${currentUser}` : '/editor?user=glitterqueen99'} className="hover:text-white transition-colors">Theme Studio</Link>
-            <Link href="/user/kevin" className="hover:text-white transition-colors">Member Profiles</Link>
+            <Link href={currentUser ? `/editor?user=${currentUser}` : '/editor'} className="hover:text-white transition-colors">Theme Studio</Link>
+            <Link href="/members" className="hover:text-white transition-colors">Member Profiles</Link>
             {isAdmin && (
               <Link href="/technology" className="hover:text-white transition-colors">Tech &amp; Security</Link>
             )}

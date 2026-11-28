@@ -450,7 +450,8 @@ export default {
 
     if (pathname === '/api/profiles' && request.method === 'GET') {
       try {
-        const recent = await getRecentProfilesFromDb(env.DB, 14);
+        const query = url.searchParams.get('q') || '';
+        const recent = await getRecentProfilesFromDb(env.DB, 50, query);
         return jsonResponse({ profiles: recent });
       } catch (err: unknown) {
         const message = err instanceof Error ? err.message : String(err);

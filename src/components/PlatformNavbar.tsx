@@ -167,7 +167,7 @@ export function PlatformNavbar({
 
           <nav className="hidden lg:flex items-center gap-1 text-sm font-medium">
             <Link
-              href={currentUser ? `/editor?user=${currentUser}` : '/editor?user=glitterqueen99'}
+              href={currentUser ? `/editor?user=${currentUser}` : '/editor'}
               className={`px-3 py-2 rounded-lg transition-colors flex items-center gap-2 ${
                 pathname.startsWith('/editor')
                   ? 'bg-blue-600 text-white shadow-sm'
@@ -180,16 +180,16 @@ export function PlatformNavbar({
             </Link>
 
             <Link
-              href={`/user/${currentUsername}`}
+              href="/members"
               className={`px-3 py-2 rounded-lg transition-colors flex items-center gap-2 ${
-                pathname.startsWith('/user')
+                pathname.startsWith('/members') || pathname.startsWith('/user')
                   ? 'bg-blue-600 text-white shadow-sm'
                   : 'text-slate-300 hover:text-white hover:bg-slate-800'
               }`}
             >
               <User className="w-4 h-4" />
               <span className="hidden xl:inline">Member Profiles</span>
-              <span className="xl:hidden">Profiles</span>
+              <span className="xl:hidden">Members</span>
             </Link>
 
             {isAdmin && (
@@ -336,7 +336,7 @@ export function PlatformNavbar({
               </p>
             )}
             <Link
-              href={currentUser ? `/editor?user=${currentUser}` : '/editor?user=glitterqueen99'}
+              href={currentUser ? `/editor?user=${currentUser}` : '/editor'}
               onClick={closeMenu}
               className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-200 hover:bg-slate-800"
             >
@@ -344,7 +344,7 @@ export function PlatformNavbar({
               Theme Studio
             </Link>
             <Link
-              href={`/user/${currentUsername}`}
+              href="/members"
               onClick={closeMenu}
               className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-200 hover:bg-slate-800"
             >
@@ -451,17 +451,6 @@ export function PlatformNavbar({
                   <span className="text-[10px] text-slate-500 font-mono">Password: teramee2026</span>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setLoginHandle('glitterqueen99');
-                      setLoginPassword('teramee2026');
-                      setLoginError('');
-                    }}
-                    className="px-2.5 py-1 rounded-lg bg-pink-600/20 hover:bg-pink-600/30 text-pink-300 border border-pink-500/30 text-xs font-mono font-semibold transition-colors cursor-pointer"
-                  >
-                    @glitterqueen99 (Scene)
-                  </button>
                   <button
                     type="button"
                     onClick={() => {
