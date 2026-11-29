@@ -55,8 +55,8 @@ const PREVIEW_THEMES: PreviewTheme[] = [
     id: 'classic-blue',
     name: 'Classic 2006 Blue',
     tagline: 'The timeless MySpace aesthetic: crisp blue borders, clean fonts, pure nostalgia.',
-    songTitle: 'Such Great Heights',
-    songArtist: 'The Postal Service',
+    songTitle: 'Neon Nostalgia (Synth Demo)',
+    songArtist: 'Teramee Sound',
     mood: 'nostalgic (⌐■_■)',
     accentColor: '#0055aa',
     headerColor: '#003366',
@@ -80,8 +80,8 @@ const PREVIEW_THEMES: PreviewTheme[] = [
     id: 'scene-queen',
     name: 'Scene Queen 2007',
     tagline: 'Hot pink glitter, neon cyan badges, and rawr xD side-bangs energy.',
-    songTitle: 'Misery Business',
-    songArtist: 'Paramore',
+    songTitle: 'Starlight Glitter (8-Bit Mix)',
+    songArtist: 'Teramee Sound',
     mood: 'ecstatic ★_★',
     accentColor: '#00f0ff',
     headerColor: '#ff007f',
@@ -105,8 +105,8 @@ const PREVIEW_THEMES: PreviewTheme[] = [
     id: 'cyberpunk-matrix',
     name: 'Cyberpunk Matrix',
     tagline: 'Deep terminal black, phosphor neon green, scanline CRT monitor vibe.',
-    songTitle: 'Clubbed to Death',
-    songArtist: 'Rob Dougan',
+    songTitle: 'Terminal Pulse (CRT Synth)',
+    songArtist: 'Teramee Sound',
     mood: 'terminal connected',
     accentColor: '#10b981',
     headerColor: '#4ade80',
@@ -130,8 +130,8 @@ const PREVIEW_THEMES: PreviewTheme[] = [
     id: 'vaporwave-pastel',
     name: 'Vaporwave 1995',
     tagline: 'Pastel lilac, mint teal, retro grid horizon, 90s aesthetic paradise.',
-    songTitle: 'Resonance',
-    songArtist: 'HOME',
+    songTitle: 'Sunset Grid 1995 (Vapor Arp)',
+    songArtist: 'Teramee Sound',
     mood: 'vibing in 1995',
     accentColor: '#38bdf8',
     headerColor: '#f472b6',
@@ -187,8 +187,74 @@ const COMMUNITY_MEMBERS = [
 export default function HomePage() {
   const router = useRouter();
   const [activeThemeIndex, setActiveThemeIndex] = useState(0);
-  const [isPlayingAudio, setIsPlayingAudio] = useState(true);
+  const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const [handleInput, setHandleInput] = useState('');
+
+  useEffect(() => {
+    if (!isPlayingAudio) return;
+
+    type WebkitAudioWindow = Window & { webkitAudioContext?: typeof AudioContext };
+    const AudioCtx =
+      window.AudioContext || (window as unknown as WebkitAudioWindow).webkitAudioContext;
+    if (!AudioCtx) return;
+
+    const ctx = new AudioCtx();
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+
+    const themeTracks: Record<
+      string,
+      { notes: number[]; tempoMs: number; wave: OscillatorType }
+    > = {
+      'classic-blue': {
+        notes: [261.63, 329.63, 392.0, 523.25, 392.0, 329.63, 293.66, 349.23, 440.0, 587.33, 440.0, 349.23],
+        tempoMs: 220,
+        wave: 'triangle'
+      },
+      'scene-queen': {
+        notes: [329.63, 392.0, 493.88, 659.25, 587.33, 493.88, 392.0, 440.0, 523.25, 659.25],
+        tempoMs: 170,
+        wave: 'square'
+      },
+      'cyberpunk-matrix': {
+        notes: [110.0, 110.0, 146.83, 130.81, 164.81, 130.81, 110.0, 98.0],
+        tempoMs: 190,
+        wave: 'sawtooth'
+      },
+      'vaporwave-pastel': {
+        notes: [220.0, 261.63, 329.63, 392.0, 440.0, 392.0, 329.63, 261.63],
+        tempoMs: 280,
+        wave: 'sine'
+      }
+    };
+
+    const track = themeTracks[PREVIEW_THEMES[activeThemeIndex]?.id || 'classic-blue'] || themeTracks['classic-blue'];
+    let step = 0;
+
+    const playNote = () => {
+      if (ctx.state === 'closed') return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = track.wave;
+      osc.frequency.setValueAtTime(track.notes[step % track.notes.length], ctx.currentTime);
+      gain.gain.setValueAtTime(track.wave === 'square' || track.wave === 'sawtooth' ? 0.04 : 0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (track.tempoMs - 15) / 1000);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + track.tempoMs / 1000);
+      step++;
+    };
+
+    playNote();
+    const interval = window.setInterval(playNote, track.tempoMs);
+
+    return () => {
+      window.clearInterval(interval);
+      ctx.close().catch(() => {});
+    };
+  }, [isPlayingAudio, activeThemeIndex]);
 
   // Authentication State
   const [currentUser, setCurrentUser] = useState<string | null>(null);
