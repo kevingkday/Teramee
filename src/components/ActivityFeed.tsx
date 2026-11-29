@@ -211,6 +211,7 @@ export function ActivityFeed({ username, limit = 8 }: ActivityFeedProps) {
                   {/* Actor Avatar */}
                   <Link
                     href={`/user/${item.actorUsername}`}
+                    prefetch={false}
                     className="relative shrink-0 group"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -229,6 +230,7 @@ export function ActivityFeed({ username, limit = 8 }: ActivityFeedProps) {
                     <div className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm">
                       <Link
                         href={`/user/${item.actorUsername}`}
+                        prefetch={false}
                         className="font-bold text-white hover:text-pink-400 transition-colors truncate"
                       >
                         {item.actorDisplayName || item.actorUsername}
@@ -251,6 +253,7 @@ export function ActivityFeed({ username, limit = 8 }: ActivityFeedProps) {
                           {' — '}
                           <Link
                             href={`/user/${item.targetUsername}`}
+                            prefetch={false}
                             className="font-mono font-semibold text-cyan-400 hover:underline inline-flex items-center gap-0.5"
                           >
                             <span>Visit @{item.targetUsername}</span>

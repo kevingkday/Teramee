@@ -120,6 +120,7 @@ export function UserProfileView({ initialProfile, username }: UserProfileViewPro
           </p>
           <Link
             href="/user/kevin"
+            prefetch={false}
             className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold flex items-center gap-2 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />

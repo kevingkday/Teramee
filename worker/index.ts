@@ -665,6 +665,18 @@ export default {
     }
 
     const friendMatch = pathname.match(/^\/api\/profiles\/([^/]+)\/friend$/);
+    if (friendMatch && request.method === 'GET') {
+      const targetUser = decodeURIComponent(friendMatch[1]).toLowerCase();
+      const authUser = getAuthenticatedUser(request);
+      if (!authUser) {
+        return jsonResponse({ isFriend: false });
+      }
+      const viewerProfile = await getProfileFromDb(env.DB, authUser);
+      const isFriend = Boolean(
+        viewerProfile?.friends?.some((f) => f.toLowerCase() === targetUser)
+      );
+      return jsonResponse({ isFriend });
+    }
     if (friendMatch && request.method === 'POST') {
       const targetUser = decodeURIComponent(friendMatch[1]);
       const authUser = getAuthenticatedUser(request);
@@ -676,6 +688,18 @@ export default {
     }
 
     const favoriteMatch = pathname.match(/^\/api\/profiles\/([^/]+)\/favorite$/);
+    if (favoriteMatch && request.method === 'GET') {
+      const targetUser = decodeURIComponent(favoriteMatch[1]).toLowerCase();
+      const authUser = getAuthenticatedUser(request);
+      if (!authUser) {
+        return jsonResponse({ isFavorite: false });
+      }
+      const viewerProfile = await getProfileFromDb(env.DB, authUser);
+      const isFavorite = Boolean(
+        viewerProfile?.favorites?.some((f) => f.toLowerCase() === targetUser)
+      );
+      return jsonResponse({ isFavorite });
+    }
     if (favoriteMatch && request.method === 'POST') {
       const targetUser = decodeURIComponent(favoriteMatch[1]);
       const authUser = getAuthenticatedUser(request);

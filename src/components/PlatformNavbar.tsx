@@ -249,6 +249,7 @@ export function PlatformNavbar({
             <>
               <Link
                 href={`/user/${currentUser}`}
+                prefetch={false}
                 className="inline-flex h-9 items-center gap-2 rounded-lg px-1.5 text-slate-200 transition-colors hover:bg-slate-800"
                 aria-label={`View profile for @${currentUser}`}
                 title={`View @${currentUser}`}

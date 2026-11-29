@@ -105,6 +105,7 @@ export default function MembersPage() {
               <Link
                 key={member.username}
                 href={`/user/${member.username}`}
+                prefetch={false}
                 className="group rounded-2xl bg-slate-900/80 hover:bg-slate-900 border border-slate-800 hover:border-cyan-500/50 p-4 transition-all flex items-start gap-3.5 shadow-sm"
               >
                 {member.avatarUrl ? (

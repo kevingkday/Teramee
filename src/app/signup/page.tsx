@@ -575,6 +575,7 @@ function SignupContent() {
                 Just exploring?{' '}
                 <Link
                   href="/user/glitterqueen99"
+                  prefetch={false}
                   className="text-cyan-400 hover:text-cyan-300 font-semibold underline"
                 >
                   Preview Demo Profile (@glitterqueen99) &rarr;

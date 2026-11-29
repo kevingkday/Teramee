@@ -209,6 +209,7 @@ function EditorContent() {
               </Link>
               <Link
                 href={`/user/${deniedTarget}`}
+                prefetch={false}
                 className="flex-1 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition-colors flex items-center justify-center gap-1.5"
               >
                 <span>View @{deniedTarget}</span>

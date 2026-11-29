@@ -185,24 +185,24 @@ export function ProfileCanvas({
           setCurrentDisplayName(data.user.displayName || data.user.username);
           setCurrentAvatarUrl(data.user.avatarUrl || '');
           setCommentAuthor(data.user.displayName || data.user.username);
-        }
-      })
-      .catch(() => {});
 
-    fetch(`/api/profiles/${profile.username}/friend`)
-      .then((res) => res.json())
-      .then((data) => {
-        if (data && typeof data.isFriend === 'boolean') {
-          setIsFriend(data.isFriend);
-        }
-      })
-      .catch(() => {});
+          fetch(`/api/profiles/${profile.username}/friend`)
+            .then((res) => res.json())
+            .then((friendData) => {
+              if (friendData && typeof friendData.isFriend === 'boolean') {
+                setIsFriend(friendData.isFriend);
+              }
+            })
+            .catch(() => {});
 
-    fetch(`/api/profiles/${profile.username}/favorite`)
-      .then((res) => res.json())
-      .then((data) => {
-        if (data && typeof data.isFavorite === 'boolean') {
-          setIsFavorite(data.isFavorite);
+          fetch(`/api/profiles/${profile.username}/favorite`)
+            .then((res) => res.json())
+            .then((favData) => {
+              if (favData && typeof favData.isFavorite === 'boolean') {
+                setIsFavorite(favData.isFavorite);
+              }
+            })
+            .catch(() => {});
         }
       })
       .catch(() => {});
@@ -883,6 +883,32 @@ export function ProfileCanvas({
                           />
                         </div>
                       </div>
+                    ) : !profile.songTitle && !profile.songArtist && !profile.songAudioUrl ? (
+                      <>
+                        <div className="flex items-center justify-between mb-3">
+                          <div className="flex items-center gap-2">
+                            <Music2 className="w-5 h-5 text-slate-400" />
+                            <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-500">
+                              Profile Jukebox 2.0
+                            </span>
+                          </div>
+                          <span className="px-2 py-0.5 text-[10px] rounded font-mono bg-slate-500/15 text-slate-500 font-bold">
+                            EMPTY
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-4 py-1">
+                          <div className="w-12 h-12 rounded-full flex items-center justify-center bg-black/10 text-slate-400 shrink-0">
+                            <Music2 className="w-5 h-5" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-bold truncate">No song yet</p>
+                            <p className="text-xs opacity-70 truncate">
+                              This profile doesn&apos;t have a soundtrack yet.
+                            </p>
+                          </div>
+                        </div>
+                      </>
                     ) : (
                       <>
                     <div className="flex items-center justify-between mb-3">
@@ -918,10 +944,10 @@ export function ProfileCanvas({
 
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-bold truncate">
-                          {profile.songTitle || 'Such Great Heights'}
+                          {profile.songTitle || 'Untitled Track'}
                         </p>
                         <p className="text-xs opacity-75 truncate">
-                          {profile.songArtist || 'The Postal Service'}
+                          {profile.songArtist || 'Unknown Artist'}
                         </p>
 
                         {/* Animated Equalizer Waveform */}
@@ -973,6 +999,7 @@ export function ProfileCanvas({
                           <Link
                             key={friend.id || idx}
                             href={`/user/${friendHandle}`}
+                            prefetch={false}
                             className="friend-card flex flex-col items-center text-center group cursor-pointer"
                             title={`Visit ${friend.name}'s profile (@${friendHandle})`}
                           >
@@ -1085,6 +1112,7 @@ export function ProfileCanvas({
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <Link
                             href={`/user/${comment.username || comment.author.toLowerCase().replace(/[^a-z0-9_]/g, '')}`}
+                            prefetch={false}
                             className="flex-shrink-0"
                             title={`Visit ${comment.author}'s profile`}
                           >
@@ -1099,6 +1127,7 @@ export function ProfileCanvas({
                             <div className="flex items-center justify-between mb-1">
                               <Link
                                 href={`/user/${comment.username || comment.author.toLowerCase().replace(/[^a-z0-9_]/g, '')}`}
+                                prefetch={false}
                                 className="font-bold hover:underline cursor-pointer"
                                 style={{ color: 'var(--accent-color)' }}
                                 title={`Visit ${comment.author}'s profile`}

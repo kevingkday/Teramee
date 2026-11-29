@@ -66,6 +66,7 @@ export function RecentVisitors({ username, title }: RecentVisitorsProps) {
             <Link
               key={visitor.id || visitor.viewerUsername}
               href={`/user/${visitor.viewerUsername}`}
+              prefetch={false}
               title={`${visitor.viewerDisplayName || visitor.viewerUsername} (@${visitor.viewerUsername}) • Viewed ${formatRelativeTime(visitor.viewedAt)}`}
               className="group flex flex-col items-center text-center p-1.5 rounded bg-black/5 hover:bg-black/10 transition-all"
               style={{ borderRadius: 'var(--border-radius)' }}
