@@ -143,7 +143,9 @@ export function sitemapEntries(usernames: string[], updatedAt: Record<string, st
     { path: '/', changeFrequency: 'daily', priority: 1 },
     { path: '/technology', changeFrequency: 'monthly', priority: 0.6 },
     { path: '/signup', changeFrequency: 'monthly', priority: 0.7 },
-    { path: '/login', changeFrequency: 'yearly', priority: 0.3 }
+    { path: '/login', changeFrequency: 'yearly', priority: 0.3 },
+    { path: '/privacy', changeFrequency: 'yearly', priority: 0.4 },
+    { path: '/terms', changeFrequency: 'yearly', priority: 0.4 }
   ];
   const profiles: SitemapEntry[] = usernames.map((username) => ({
     path: `/user/${username}`,

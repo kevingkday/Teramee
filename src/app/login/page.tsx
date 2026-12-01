@@ -146,11 +146,22 @@ export default function LoginPage() {
               </button>
             </form>
 
-            <div className="text-center pt-2 border-t border-slate-800 text-xs text-slate-400">
-              Don&apos;t have a profile yet?{' '}
-              <Link href="/signup" className="text-blue-400 hover:underline font-semibold">
-                Sign up free
-              </Link>
+            <div className="text-center pt-2 border-t border-slate-800 text-xs text-slate-400 space-y-2">
+              <div>
+                Don&apos;t have a profile yet?{' '}
+                <Link href="/signup" className="text-blue-400 hover:underline font-semibold">
+                  Sign up free
+                </Link>
+              </div>
+              <div className="flex items-center justify-center gap-3 text-[11px] text-slate-500">
+                <Link href="/privacy" className="hover:text-slate-300 transition-colors">
+                  Privacy Policy
+                </Link>
+                <span>&bull;</span>
+                <Link href="/terms" className="hover:text-slate-300 transition-colors">
+                  Terms of Service
+                </Link>
+              </div>
             </div>
           </div>
         </div>

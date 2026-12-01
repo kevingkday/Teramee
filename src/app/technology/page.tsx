@@ -245,8 +245,17 @@ export default function TechnologyPage() {
       </main>
 
       {/* Footer */}
-      <footer className="mt-auto border-t border-slate-800 py-6 text-center text-xs text-slate-500">
-        <p>Teramee &bull; Built with Next.js App Router, CSS-Tree AST Engine & Hardened Sandboxing</p>
+      <footer className="mt-auto border-t border-slate-800 py-6 text-center text-xs text-slate-500 space-y-2">
+        <p>Teramee &bull; Built with Next.js App Router, CSS-Tree AST Engine &amp; Hardened Sandboxing</p>
+        <div className="flex items-center justify-center gap-4">
+          <Link href="/privacy" className="hover:text-white transition-colors">
+            Privacy Policy
+          </Link>
+          <span className="text-slate-700">&bull;</span>
+          <Link href="/terms" className="hover:text-white transition-colors">
+            Terms of Service
+          </Link>
+        </div>
       </footer>
     </div>
   );

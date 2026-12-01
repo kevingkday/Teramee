@@ -1160,6 +1160,8 @@ export default function HomePage() {
             {isAdmin && (
               <Link href="/technology" className="hover:text-white transition-colors">Tech &amp; Security</Link>
             )}
+            <Link href="/privacy" className="hover:text-white transition-colors">Privacy</Link>
+            <Link href="/terms" className="hover:text-white transition-colors">Terms</Link>
           </div>
 
           <div className="text-center md:text-right text-[11px] text-slate-500 font-mono">

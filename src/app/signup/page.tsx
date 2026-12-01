@@ -557,6 +557,18 @@ function SignupContent() {
                   </>
                 )}
               </button>
+
+              <p className="text-center text-[11px] text-slate-500">
+                By claiming a handle, you agree to our{' '}
+                <Link href="/terms" className="text-slate-300 hover:text-white underline">
+                  Terms of Service
+                </Link>{' '}
+                and{' '}
+                <Link href="/privacy" className="text-slate-300 hover:text-white underline">
+                  Privacy Policy
+                </Link>
+                .
+              </p>
             </form>
 
             {/* Footer Links: Login or Try Demo Studio */}
